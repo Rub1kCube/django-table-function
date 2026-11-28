@@ -2,6 +2,8 @@
 
 Simple Django library for SQL table-valued functions
 
+[Documentation](https://django-table-function.readthedocs.io/en/latest/)
+
 PostgreSQL is the supported database backend. Other backends are currently unsupported.
 See [database support](docs/pages/installation.rst#database-support) for the scope of integration testing.
 
