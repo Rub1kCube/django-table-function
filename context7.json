@@ -1,0 +1,12 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "django-table-function",
+  "description": "Simple Django library for SQL table-valued functions",
+  "folders": ["docs"],
+  "excludeFolders": ["docs/_build"],
+  "excludeFiles": [
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "documentation-guidelines.rst"
+  ]
+}

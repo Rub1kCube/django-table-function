@@ -1,0 +1,249 @@
+import asyncio
+from collections.abc import Callable
+from typing import Any, ClassVar, cast, override
+
+import pytest
+from django.core.exceptions import SynchronousOnlyOperation
+from django.db import NotSupportedError, connection, connections, models
+from django.test.utils import CaptureQueriesContext, isolate_apps
+
+from django_table_function import FunctionTableArg
+from django_table_function.exceptions import FunctionModelError
+from tests.plugins.postgres.types import PostgresFunctionFactory
+from tests.types import DynamicFunctionModel, FactoryFunctionModel
+
+
+pytestmark = [pytest.mark.postgres, pytest.mark.django_db(transaction=True)]
+
+
+@pytest.fixture
+def pg_refresh_model(
+    pg_function: Callable[[str], str], function_model_factory: FactoryFunctionModel
+) -> type[DynamicFunctionModel]:
+    return function_model_factory(
+        name_func=pg_function("test_refresh_function"),
+        fields={
+            "id": models.IntegerField(primary_key=True),
+            "name": models.CharField(max_length=100),
+            "value": models.IntegerField(),
+        },
+        parameters={"factor": FunctionTableArg(param_name="multiplier", default=10)},
+    )
+
+
+@pytest.mark.parametrize("selection", ["only", "defer"])
+@pytest.mark.parametrize("stream", [False, True], ids=["get", "iterator"])
+def test_deferred_fields_load_from_original_function(
+    pg_range_model: type[DynamicFunctionModel], django_assert_num_queries: Any, selection: str, stream: bool
+) -> None:
+    query = pg_range_model.objects.call(min_value=0, max_value=100).filter(id=1)
+    query = query.only("value") if selection == "only" else query.defer("name")
+    with django_assert_num_queries(1):
+        result = next(query.iterator(chunk_size=1)) if stream else query.get()
+
+    assert result.get_deferred_fields() == {"name"}
+    assert result.value == 50
+    with django_assert_num_queries(1):
+        assert result.name == "low"
+    assert result.get_deferred_fields() == set()
+
+
+def test_refresh_keeps_original_bound_defaults(
+    pg_refresh_model: type[DynamicFunctionModel], django_assert_num_queries: Any
+) -> None:
+    calls: list[int] = []
+
+    def next_factor() -> int:
+        calls.append(10 * (len(calls) + 1))
+        return calls[-1]
+
+    pg_refresh_model.function_args = {"factor": FunctionTableArg(param_name="multiplier", default_factory=next_factor)}
+    result = pg_refresh_model.objects.call().only("name").get(id=2)
+    assert calls == [10]
+
+    with django_assert_num_queries(1):
+        assert result.value == 20
+    result.value = -1
+    with django_assert_num_queries(1):
+        result.refresh_from_db()
+    assert result.value == 20
+    assert calls == [10]
+
+
+def test_refresh_preserves_deferred_fields_and_reloads_requested_fields(
+    pg_refresh_model: type[DynamicFunctionModel], django_assert_num_queries: Any
+) -> None:
+    result = pg_refresh_model.objects.call(factor=7).only("name").get(id=2)
+    result.name = "changed"
+    with django_assert_num_queries(1):
+        result.refresh_from_db()
+    assert result.name == "row-2"
+    assert result.get_deferred_fields() == {"value"}
+
+    with django_assert_num_queries(1):
+        result.refresh_from_db(fields=(name for name in ["value"]))
+    assert result.value == 14
+    assert result.get_deferred_fields() == set()
+    with django_assert_num_queries(0):
+        result.refresh_from_db(fields=[])
+
+
+def test_explicit_refresh_queryset_becomes_context_for_later_deferred_loads(
+    pg_refresh_model: type[DynamicFunctionModel], django_assert_num_queries: Any
+) -> None:
+    result = pg_refresh_model.objects.call(factor=3).only("id").get(id=2)
+    with django_assert_num_queries(1):
+        result.refresh_from_db(fields=["name"], from_queryset=pg_refresh_model.objects.call(factor=11))
+    assert result.get_deferred_fields() == {"value"}
+
+    with django_assert_num_queries(1):
+        assert result.value == 22
+
+
+def test_independent_calls_preserve_their_own_refresh_context(pg_refresh_model: type[DynamicFunctionModel]) -> None:
+    first = pg_refresh_model.objects.call(factor=3).only("name").get(id=1)
+    second = pg_refresh_model.objects.call(factor=9).only("name").get(id=1)
+
+    assert first.value == 3
+    assert second.value == 9
+
+
+def test_omitted_arguments_keep_sql_defaults_when_loading_fields(pg_refresh_model: type[DynamicFunctionModel]) -> None:
+    pg_refresh_model.function_args = {"factor": FunctionTableArg(param_name="multiplier")}
+    result = pg_refresh_model.objects.call().only("name").get(id=2)
+
+    assert result.get_deferred_fields() == {"value"}
+    assert result.value == 2
+
+
+def test_sliced_and_annotated_queryset_can_reload_fields(pg_refresh_model: type[DynamicFunctionModel]) -> None:
+    query = (
+        pg_refresh_model.objects.call(factor=3)
+        .filter(value__gte=6)
+        .annotate(double=models.F("value") * 2)
+        .order_by("id")
+        .only("name")[:1]
+    )
+    # The mypy plugin cannot inspect fields of models generated by this factory.
+    result = cast("DynamicFunctionModel", next(iter(query)))
+
+    assert result.id == 2
+    assert result.double == 12
+    assert result.get_deferred_fields() == {"value"}
+    assert result.value == 6
+
+
+def test_async_refresh_uses_original_call(pg_refresh_model: type[DynamicFunctionModel]) -> None:
+    async def fetch_and_reload() -> Any:
+        result = await pg_refresh_model.objects.call(factor=7).only("name").aget(id=2)
+        assert result.get_deferred_fields() == {"value"}
+        with pytest.raises(SynchronousOnlyOperation):
+            _ = result.value
+        await result.arefresh_from_db(fields=["value"])
+        return result
+
+    result = asyncio.run(fetch_and_reload())
+    assert result.value == 14
+
+
+def test_deferred_load_stays_on_original_database(
+    pg_refresh_model: type[DynamicFunctionModel],
+    monkeypatch: pytest.MonkeyPatch,
+    django_db_blocker: Any,
+    django_assert_num_queries: Any,
+) -> None:
+    alias = "function_results"
+    monkeypatch.setitem(connections.databases, alias, connection.settings_dict.copy())
+    other_connection = connections[alias]
+    try:
+        with (
+            django_db_blocker.unblock(),
+            CaptureQueriesContext(other_connection) as queries,
+            django_assert_num_queries(0),
+        ):
+            result = pg_refresh_model.objects.call(factor=4).using(alias).only("name").get(id=2)
+            assert result.value == 8
+        assert len(queries) == 2
+        assert result._state.db == alias
+    finally:
+        other_connection.close()
+        del connections[alias]
+
+
+def test_combined_results_require_explicit_refresh_queryset(
+    pg_refresh_model: type[DynamicFunctionModel], django_assert_num_queries: Any
+) -> None:
+    first = pg_refresh_model.objects.call(factor=3).only("id")
+    second = pg_refresh_model.objects.call(factor=9).only("id")
+    result = next(iter(first.union(second).order_by("id")))
+
+    with django_assert_num_queries(0), pytest.raises(NotSupportedError, match="from_queryset"):
+        _ = result.value
+    result.refresh_from_db(fields=["name"], from_queryset=pg_refresh_model.objects.call(factor=9))
+    assert result.value == 9
+
+
+def test_results_without_loaded_primary_key_cannot_refresh(
+    pg_function: Callable[[str], str], function_model_factory: FactoryFunctionModel, django_assert_num_queries: Any
+) -> None:
+    model = function_model_factory(
+        name_func=pg_function("test_simple_function"), fields={"name": models.CharField(max_length=100)}
+    )
+    result = next(iter(model.objects.call()))
+
+    with django_assert_num_queries(0), pytest.raises(FunctionModelError, match="primary key"):
+        result.refresh_from_db()
+
+
+@isolate_apps("django.contrib.postgres")
+def test_select_related_preserves_masks_and_related_primary_keys(
+    pg_function_factory: PostgresFunctionFactory,
+    function_model_factory: FactoryFunctionModel,
+    django_assert_num_queries: Any,
+) -> None:
+    class Parent(models.Model):
+        objects: ClassVar[models.Manager["Parent"]] = models.Manager()
+        name = models.CharField(max_length=100)
+        description = models.TextField()
+
+        class Meta:
+            app_label = "postgres"
+
+        @override
+        def __str__(self) -> str:
+            return self.name
+
+    with connection.schema_editor() as editor:
+        editor.create_model(Parent)
+    try:
+        parent = Parent.objects.create(name="parent", description="parent description")
+        function_name = pg_function_factory(
+            "test_related_refresh_function",
+            f"""
+            CREATE FUNCTION test_related_refresh_function()
+            RETURNS TABLE (id integer, parent_id bigint, value integer)
+            LANGUAGE sql AS $$ SELECT 1, {parent.pk}::bigint, 42 $$;
+            """,
+        )
+        model = function_model_factory(
+            name_func=function_name,
+            fields={
+                "id": models.IntegerField(primary_key=True),
+                "parent": models.ForeignKey(Parent, on_delete=models.DO_NOTHING),
+                "value": models.IntegerField(),
+            },
+        )
+        with django_assert_num_queries(1):
+            result = model.objects.call().select_related("parent").only("parent__name").get(id=1)
+        assert result.get_deferred_fields() == {"value"}
+        with django_assert_num_queries(0):
+            assert result.parent.pk == parent.pk
+            assert result.parent.name == "parent"
+        assert result.parent.get_deferred_fields() == {"description"}
+        with django_assert_num_queries(1):
+            assert result.parent.description == "parent description"
+        with django_assert_num_queries(1):
+            assert result.value == 42
+    finally:
+        with connection.schema_editor() as editor:
+            editor.delete_model(Parent)
