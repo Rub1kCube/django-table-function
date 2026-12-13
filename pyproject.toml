@@ -36,6 +36,10 @@ dependencies = [ "asgiref>=3.8.1", "django>=5.2,<6.2" ]
 name = "Demin Vadim"
 email = "demin02vadim@gmail.com"
 
+[project.urls]
+Documentation = "https://django-table-function.readthedocs.io/en/latest/"
+GitHub = "https://github.com/Rub1kCube/django-table-function"
+
 
 [dependency-groups]
 dev = [
