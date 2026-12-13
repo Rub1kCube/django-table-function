@@ -97,7 +97,7 @@ class FunctionTable(BaseTable):
         params_sql = ""
 
         if self.param_names:
-            param_parts = []
+            param_parts: list[str] = []
             for i, _ in enumerate(self.params):
                 if i < len(self.param_names) and self.param_names[i]:
                     # Django's quote_name() doesn't escape embedded quotes.
@@ -193,7 +193,7 @@ class _FunctionModelIterable(_ModelIterable):
     def __iter__(self) -> Iterator[FunctionModel]:
         context = _FunctionCallContext.from_query(self.queryset.query)
         for instance in super().__iter__():
-            instance._function_call_context = context  # noqa: SLF001
+            instance._function_call_context = context  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
             yield instance
 
 

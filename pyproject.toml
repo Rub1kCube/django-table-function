@@ -8,6 +8,7 @@ name = "django-table-function"
 version = "0.0.1"
 description = "Simple Django library for SQL table-valued functions"
 readme = "README.md"
+keywords = [ "django", "postgresql", "table-valued functions" ]
 license = "MIT"
 license-files = [ "LICENSE" ]
 requires-python = ">=3.12"
@@ -52,7 +53,7 @@ test = [
   "pytest-django",
   "pytest-randomly>=5.1",
   "pytest-sugar>=1.1.1",
-  "pytest-xdist>=3.8",
+  "pytest-xdist>=3.9",
   "testcontainers>=4.15",
 ]
 docs = [
@@ -63,7 +64,7 @@ docs = [
   "sphinx-autodoc-typehints>=3,<4",
   "sphinx-contributors>=0.2,<0.4",
   "sphinx-copybutton>=0.5,<0.6",
-  "sphinx-design>=0.7,<0.8",
+  "sphinx-design>=0.8,<0.9",
   "sphinx-iconify>=0.3,<0.4",
   "sphinx-llm-friendly>=0.5,<0.8",
   "sphinx-tabs>=3.5,<4",
@@ -74,14 +75,14 @@ integration-drivers = [
 ]
 lint = [
   "deptry>=0.25.1",
-  "prek>=0.5.12",
-  "ruff>=0.17.6",
+  "prek>=0.6.1",
+  "ruff>=0.17.7",
 ]
 release = [
-  "bump-my-version>=1.8.4",
+  "bump-my-version>=1.8.8",
 ]
 typing = [
-  "django-stubs[compatible-mypy]>=6.1.2",
+  "django-stubs[compatible-mypy]>=6.1.3",
   "mypy>=2.2",
   "pyright[nodejs]>=1.1.412",
 ]
@@ -184,7 +185,7 @@ known_first_party = [ "django_table_function" ]
 table_format = "long"
 sub_table_spacing = "\n"
 separate_root_table = "\n\n"
-expand_tables = [ "project.authors", "project.optional-dependencies" ]
+expand_tables = [ "project.authors", "project.optional-dependencies", "project.urls" ]
 collapse_tables = [ "project" ]
 
 
@@ -212,8 +213,11 @@ plugins = [ "mypy_django_plugin.main" ]
 
 
 [tool.pyright]
-exclude = [ "**/.*", "**/__pycache__", "**/node_modules", ".venv" ]
-reportMissingImports = false
+venv = ".venv"
+venvPath = "."
+strict = [
+  "django_table_function/**/*",
+]
 
 
 [tool.django-stubs]

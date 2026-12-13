@@ -16,8 +16,13 @@ Use each documentation layer for a distinct purpose:
 * The API reference lists public objects and their signatures.
 * Code comments explain non-obvious implementation decisions and constraints.
 
-Do not copy the same explanation into several layers. Link to the canonical
-explanation instead.
+Keep one canonical explanation for each behavior and link to it from other
+pages. Link to upstream documentation for general Django and PostgreSQL
+behavior. Explain how it affects function queries when that matters to the task.
+
+Use ``.. note::`` for a short clarification that helps the reader interpret
+an example or API behavior. Use ``.. important::`` for a constraint that must
+be observed for the example to work.
 
 Public API docstrings
 ---------------------

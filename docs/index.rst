@@ -3,12 +3,9 @@ django-table-function
 
 Simple Django library for SQL table-valued functions
 
-Start with the quickstart, then use the guides and recipes for specific tasks.
-The API reference describes public objects and their signatures.
-
 .. toctree::
-   :maxdepth: 2
-   :caption: Contents
+   :maxdepth: 1
+   :caption: Getting started
 
    pages/installation
    pages/quickstart
@@ -19,11 +16,15 @@ The API reference describes public objects and their signatures.
    pages/limitations
    pages/troubleshooting
    pages/recipes
-   pages/api-reference
-   pages/changelog
 
 .. toctree::
    :maxdepth: 1
-   :caption: Contributing
+   :caption: API Reference
+
+   pages/api-reference
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Development
 
    pages/documentation-guidelines

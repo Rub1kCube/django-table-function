@@ -22,9 +22,10 @@ on:
       - "pyproject.toml"
       - "uv.lock"
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
-  group: "${{ github.workflow }}-${{ github.head_ref || github.run_id }}"
+  group: "docs-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}"
   cancel-in-progress: true
 
 permissions:
@@ -42,7 +43,7 @@ jobs:
         with:
           version: "0.13.10"
           python-version: "3.12"
-          enable-cache: false
+          enable-cache: true
       - name: Install just
         run: uv tool install rust-just
       - name: Install dependencies

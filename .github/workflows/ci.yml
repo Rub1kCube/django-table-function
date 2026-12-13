@@ -6,15 +6,44 @@ on:
       - main
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
-  group: "${{ github.workflow }}-${{ github.ref }}"
+  group: "ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  lint:
+    name: Lint and types
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.10"
+          python-version: "3.12"
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --locked --all-groups --all-extras
+      - name: Check installed dependencies
+        run: uv pip check
+      - name: Check lint
+        run: uv run --no-sync ruff check --no-fix .
+      - name: Check formatting
+        run: uv run --no-sync ruff format --check --diff .
+      - name: Check types with mypy
+        run: uv run --no-sync python -m mypy -n 4
+      - name: Check types with Pyright
+        run: uv run --no-sync pyright
+      - name: Check dependency declarations
+        run: uv run --no-sync deptry django_table_function
+
   tests:
     name: Python ${{ matrix.python }} / Django ${{ matrix.django }}
     runs-on: ubuntu-latest
@@ -38,7 +67,7 @@ jobs:
         with:
           version: "0.13.10"
           python-version: ${{ matrix.python }}
-          enable-cache: false
+          enable-cache: true
       - name: Install just
         run: uv tool install rust-just
       - name: Install test dependencies
@@ -52,10 +81,10 @@ jobs:
           uv pip install --upgrade-package django "django==$DJANGO_VERSION.*"
           uv pip check
       - name: Run all tests, including PostgreSQL
-        run: just test-all
+        run: just test-all --cov --cov-report=term-missing
 
-  lint:
-    name: Ruff
+  build:
+    name: Build distributions
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -67,37 +96,5 @@ jobs:
           version: "0.13.10"
           python-version: "3.12"
           enable-cache: false
-      - name: Install just
-        run: uv tool install rust-just
-      - name: Install dependencies
-        run: uv sync --locked --all-groups --all-extras
-      - name: Check dependencies and lockfile
-        run: just package
-      - name: Check lint rules and formatting
-        run: just lint
-
-  typing:
-    name: ${{ matrix.checker }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        checker: [mypy, pyright]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          version: "0.13.10"
-          python-version: "3.12"
-          enable-cache: false
-      - name: Install just
-        run: uv tool install rust-just
-      - name: Install dependencies
-        run: uv sync --locked --all-groups --all-extras
-      - name: Run type checker
-        env:
-          CHECKER: ${{ matrix.checker }}
-        run: just "$CHECKER"
+      - name: Build sdist and wheel
+        run: uv build --no-sources

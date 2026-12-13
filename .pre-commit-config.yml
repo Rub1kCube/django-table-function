@@ -2,9 +2,6 @@ default_install_hook_types:
   - pre-commit
   - commit-msg
 
-default_language_version:
-  python: "3.12"
-
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -20,7 +17,7 @@ repos:
       - id: trailing-whitespace
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.39.0
+    rev: 0.40.0
     hooks:
       - id: check-github-workflows
       - id: check-github-actions
@@ -29,21 +26,21 @@ repos:
       - id: check-readthedocs
 
   - repo: https://github.com/charliermarsh/ruff-pre-commit
-    rev: v0.17.4
+    rev: v0.17.7
     hooks:
       - id: ruff-check
         args: ["--fix"]
       - id: ruff-format
 
   - repo: https://github.com/sphinx-contrib/sphinx-lint
-    rev: v1.0.2
+    rev: v1.1.0
     hooks:
       - id: sphinx-lint
         args: ["--enable=all", "--disable=line-too-long"]
         files: ^docs/
 
   - repo: https://github.com/woodruffw/zizmor-pre-commit
-    rev: v1.32.0
+    rev: v1.33.1
     hooks:
       - id: zizmor
         args:
@@ -58,7 +55,7 @@ repos:
           - "github.com/wasilibs/go-shellcheck/cmd/shellcheck@latest"
 
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.7
+    rev: 0.13.15
     hooks:
       - id: uv-lock
 
@@ -69,12 +66,12 @@ repos:
         stages: [commit-msg]
 
   - repo: https://github.com/crate-ci/typos
-    rev: v1.52.2
+    rev: v1.53.0
     hooks:
       - id: typos
 
   - repo: https://github.com/tox-dev/pyproject-fmt
-    rev: "v2.30.6"
+    rev: "v2.31.4"
     hooks:
       - id: pyproject-fmt
 

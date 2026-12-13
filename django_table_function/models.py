@@ -8,7 +8,11 @@ from django.db.models.signals import pre_delete, pre_save
 
 from django_table_function.exceptions import FunctionModelError
 from django_table_function.managers import FunctionTableManager
-from django_table_function.querysets import FunctionTableQuerySet, NotParameters, _FunctionCallContext
+from django_table_function.querysets import (
+    FunctionTableQuerySet,
+    NotParameters,
+    _FunctionCallContext,  # pyright: ignore[reportPrivateUsage]
+)
 
 
 if TYPE_CHECKING:

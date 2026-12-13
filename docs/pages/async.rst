@@ -1,46 +1,25 @@
 Asynchronous queries
 ====================
 
-Use Django's asynchronous queryset methods to evaluate results from async code.
-The examples use ``NumberInRange`` from :doc:`quickstart`.
+These examples use ``NumberInRange`` from :doc:`quickstart`.
 
 Lazy construction and immediate lists
 -------------------------------------
 
-In asynchronous code, :meth:`~django_table_function.managers.FunctionTableManager.acall`
-returns a still-lazy queryset; evaluate it with Django's asynchronous queryset
-operations. :meth:`~django_table_function.managers.FunctionTableManager.acall_list`
-returns a materialized list:
+:meth:`~django_table_function.managers.FunctionTableManager.acall` prepares a
+queryset. Use :meth:`~django_table_function.managers.FunctionTableManager.acall_list`
+to get all matching model instances immediately.
 
 .. code-block:: python
 
    query = await NumberInRange.objects.acall(min_value=1, max_value=5)
-   values = [row async for row in query.order_by("value")]
-   values = await NumberInRange.objects.acall_list(min_value=1, max_value=5)
+   row = await query.aget(id=3)
+   rows = await NumberInRange.objects.acall_list(min_value=1, max_value=5)
 
-The methods differ in when they execute SQL:
+.. note::
 
-.. list-table::
-   :header-rows: 1
-   :widths: 20 35 45
-
-   * - Method
-     - Result
-     - Database access
-   * - ``call()``
-     - Lazy queryset
-     - When the queryset is evaluated.
-   * - ``await acall()``
-     - Lazy queryset
-     - When the queryset is evaluated.
-   * - ``call_list()``
-     - List of model instances
-     - Before returning; use from synchronous code.
-   * - ``await acall_list()``
-     - List of model instances
-     - Before the await completes.
-
-The following executable example only constructs a query and needs no database:
+   ``await acall()`` binds arguments and returns a lazy queryset. The function
+   runs when you evaluate that queryset, for example with ``await query.aget()``.
 
 .. testsetup::
 
@@ -71,30 +50,16 @@ The following executable example only constructs a query and needs no database:
 Reading and streaming rows
 --------------------------
 
-Filter and order the lazy queryset before evaluating it:
-
-.. code-block:: python
-
-   query = await NumberInRange.objects.acall(min_value=1, max_value=5)
-   row = await query.aget(id=3)
-   first_row = await query.order_by("value").afirst()
-   count = await query.account()
-   # row.value == 3, first_row.value == 1, count == 5
-
-For streaming iteration, choose a chunk size explicitly:
-
-.. code-block:: python
-
-   query = await NumberInRange.objects.acall(min_value=1, max_value=100)
-   async for row in query.order_by("value").aiterator(chunk_size=20):
-       print(row.value)
+Evaluate a function queryset using Django's
+`asynchronous query methods and iteration
+<https://docs.djangoproject.com/en/stable/topics/db/queries/#asynchronous-queries>`_.
+Keep filters and ordering on the queryset returned by ``acall()`` before
+evaluation.
 
 Deferred fields
 ---------------
 
-Reading an unloaded field synchronously from async code raises
-``SynchronousOnlyOperation``. Select all needed fields initially, or load them
-explicitly with ``arefresh_from_db()``:
+Use ``arefresh_from_db()`` to load deferred fields from the saved function call.
 
 .. code-block:: python
 
@@ -104,8 +69,6 @@ explicitly with ``arefresh_from_db()``:
    value = row.value
    # 3
 
-A loaded primary key is required for refreshes and deferred loads. Refreshing
-runs the function again using the saved bound arguments. See :doc:`querysets`
-for refresh context and :doc:`limitations` for results without primary keys.
-The model type is retained by async reads and ``acall_list()``, just as it is by
-synchronous reads.
+The reload requires a returned primary key. For results without one, select
+the fields you need in the original query. See :doc:`querysets` for the saved
+call and :ref:`results-without-primary-key` for projections without a key.

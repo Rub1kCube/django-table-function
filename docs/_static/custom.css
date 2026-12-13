@@ -2,3 +2,9 @@ html[data-accent-color="blue"] {
   --accent-9: #466A91;
   --accent-a9: rgb(70 106 145 / 90%);
 }
+
+.repo-stats .break-all {
+  font-size: 0.875rem;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}

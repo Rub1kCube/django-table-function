@@ -23,11 +23,9 @@ For the function in :doc:`quickstart`, the declaration can instead use:
    # With this declaration:
    query = NumberInRange.objects.call(minimum=1, maximum=3)
 
-Supply the actual SQL parameter name without SQL quotes. The library quotes
-and escapes parameter names when compiling the query, and binds argument values
-through the database driver. The database validates names and value types.
-Function arguments are values, rather than Django SQL expressions; see
-:doc:`limitations`.
+Supply ``param_name`` without SQL quotes. The library quotes the name and
+binds its value through the database driver. Use Django expressions in the
+queryset around the call, as in :doc:`recipes`.
 
 How omitted values are resolved
 -------------------------------
@@ -40,34 +38,17 @@ For each declared argument, the library uses the following order:
 4. A ``ValueError`` if ``required=True``.
 5. Otherwise, omit the argument from the SQL call.
 
-Omitting an argument allows PostgreSQL to apply the SQL function's default.
-It does not supply ``NULL``. If the SQL function requires that argument and
-has no default, PostgreSQL rejects the call when the query is evaluated.
-
-.. list-table::
-   :header-rows: 1
-   :widths: 35 65
-
-   * - Declaration
-     - Behavior when omitted
-   * - ``FunctionTableArg(required=True)``
-     - Raise ``ValueError`` while constructing the call.
-   * - ``FunctionTableArg(default=1)``
-     - Bind ``1`` as the argument value.
-   * - ``FunctionTableArg(default_factory=make_value)``
-     - Call ``make_value()`` and bind its result.
-   * - ``FunctionTableArg()``
-     - Leave the argument out of SQL.
-
 ``default`` and ``default_factory`` are mutually exclusive. Neither can be
 combined with ``required=True``. Invalid declarations raise
 :class:`~django_table_function.exceptions.FunctionTableArgConfigurationError`
 when the argument object is created.
 
+Leave ``function_args`` at its default for a function with no parameters.
+
 SQL defaults and explicit NULL
 ------------------------------
 
-For example, create a function with SQL defaults:
+Give the SQL function defaults for parameters that callers may omit.
 
 .. code-block:: postgresql
 
@@ -80,32 +61,17 @@ For example, create a function with SQL defaults:
        SELECT n, n FROM generate_series(min_value, max_value) AS n;
    $$;
 
-Use optional arguments to preserve those defaults:
+Map ``DefaultNumber`` to ``default_numbers`` using the same fields as in
+:doc:`quickstart`. Declare optional arguments to use the SQL defaults.
 
 .. code-block:: python
 
-   from django.db import models
-   from django_table_function import FunctionModel, FunctionTableArg
+   function_args = {
+       "minimum": FunctionTableArg(param_name="min_value"),
+       "maximum": FunctionTableArg(param_name="max_value"),
+   }
 
-   class DefaultNumber(FunctionModel):
-       id = models.IntegerField(primary_key=True)
-       value = models.IntegerField()
-       function_args = {
-           "minimum": FunctionTableArg(param_name="min_value"),
-           "maximum": FunctionTableArg(param_name="max_value"),
-       }
-
-       class Meta:
-           managed = False
-           db_table = "default_numbers"
-
-   values = list(DefaultNumber.objects.call().order_by("value").values_list("value", flat=True))
-   # [1, 2, 3]
-   values = list(DefaultNumber.objects.call(maximum=2).order_by("value").values_list("value", flat=True))
-   # [1, 2]
-
-The following executable example inspects bound parameters without connecting
-to a database. It uses the same argument mapping:
+Inspect the bound parameters without running the function.
 
 .. testsetup::
 
@@ -134,9 +100,11 @@ to a database. It uses the same argument mapping:
    >>> DefaultNumber.objects.call(minimum=None).query.sql_with_params()[1]
    (None,)
 
-An explicit ``None`` binds SQL ``NULL``. For this particular function,
-``generate_series(NULL, 3)`` returns no rows; other functions may handle NULL
-differently.
+.. note::
+
+   Omit an argument to let PostgreSQL apply its default. An explicit ``None``
+   binds SQL ``NULL``. If an omitted parameter has no SQL default, PostgreSQL
+   rejects the call when the queryset is evaluated.
 
 Python defaults and factories
 -----------------------------
@@ -171,10 +139,9 @@ Use a zero-argument factory for values that must be computed for each new call:
        "as_of": FunctionTableArg(default_factory=timezone.now),
    }
 
-The factory runs when constructing the call, even though the queryset is lazy.
-Supplying ``as_of`` explicitly skips it. Cloning or evaluating the resulting
-queryset does not run it again. Refreshing an instance reuses the original bound
-value; see :doc:`querysets`.
+The factory runs once per call when its argument is omitted. Queryset clones,
+evaluation, and instance refreshes reuse the bound value. See :doc:`querysets`
+for refresh behavior.
 
 Undeclared keywords
 -------------------
@@ -187,5 +154,5 @@ ignored, so a caller can supply a broader dictionary of values:
    >>> DefaultNumber.objects.call(maximum=2, unused="ignored").query.sql_with_params()[1]
    (2,)
 
-Check the declaration when a keyword appears to have no effect. In particular,
-use the Python key, rather than its ``param_name`` alias, in ``call()``.
+When a keyword has no effect, check it against the Python key in
+``function_args``.

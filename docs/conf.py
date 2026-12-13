@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import doctest
+import os
 import sys
 import tomllib
 from pathlib import Path
@@ -77,7 +78,18 @@ napoleon_use_rtype = True
 doctest_default_flags = doctest.ELLIPSIS | doctest.NORMALIZE_WHITESPACE
 
 html_theme = "shibuya"
-html_theme_options = {"accent_color": "blue"}
+html_baseurl = os.environ.get("READTHEDOCS_CANONICAL_URL", "/")
+html_theme_options = {
+    "accent_color": "blue",
+    "github_url": "https://github.com/Rub1kCube/django-table-function",
+}
+html_context = {
+    "source_type": "github",
+    "source_user": "Rub1kCube",
+    "source_repo": project,
+    "source_version": "main",
+    "source_docs_path": "/docs/",
+}
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
 

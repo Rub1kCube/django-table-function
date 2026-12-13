@@ -1,28 +1,18 @@
 Usage
 =====
 
-Start with :doc:`quickstart` for a complete function, model, and first query.
-The following guides explain each part of the public interface:
-
-* :doc:`arguments` covers named arguments and Python and SQL defaults.
-* :doc:`querysets` covers lazy queries, projections, aggregation, refreshing,
-  and static typing.
-* :doc:`async` covers asynchronous evaluation and deferred fields.
-* :doc:`limitations` describes primary keys, read-only models, names, and schemas.
-* :doc:`troubleshooting` connects errors to their causes and fixes.
-* :doc:`recipes` provides complete querying examples using the quickstart model.
-
-Use :doc:`api-reference` for signatures and exceptions. The existing migration
-example below describes how to keep the SQL function with your Django project.
+Keep the SQL function and the model that reads its rows in the same project.
+The example below installs the function from :doc:`quickstart` in a migration.
 
 .. _manage-functions-with-migrations:
 
 Manage functions with migrations
 --------------------------------
 
-Use Django's ``RunSQL`` migration operation to create the function and provide
-``reverse_sql`` to remove it on rollback. Keep the SQL in separate files next
-to the migration. For an initial migration in an app named ``reports``, use:
+Use Django's `RunSQL operation
+<https://docs.djangoproject.com/en/stable/ref/migration-operations/#runsql>`_
+to install and remove the function. For an initial migration in ``reports``,
+keep the creation and rollback SQL next to the migration.
 
 .. code-block:: text
 
@@ -64,20 +54,7 @@ Read both files from ``0001_create_numbers_between.py``:
            ),
        ]
 
-Apply and reverse this initial migration with:
-
-.. code-block:: console
-
-   python manage.py migrate reports
-   python manage.py migrate reports zero
-
-For an app that already has migrations, generate an empty migration with
-``python manage.py makemigrations reports --empty --name create_numbers_between``.
-Add the ``RunSQL`` operation while retaining its generated dependencies; the
-``initial = True`` declaration above only applies to the initial example.
-Unmanaged model state can be tracked by ordinary Django migrations, while
-``managed = False`` prevents Django from creating a table for the function model.
-
-Keep these SQL files with the historical migration and include them in your
-application's distribution. Use new migrations and SQL files for later function
-changes, with reverse SQL that restores the previous definition.
+In an existing app, add the operation to an empty migration with the app's
+generated dependencies. Keep each migration's SQL files in the application
+distribution. For a later change to the function, put the new definition and
+the SQL required to restore the previous definition in a new migration.

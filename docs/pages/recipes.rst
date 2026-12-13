@@ -12,7 +12,7 @@ function:
 Summarize a function result
 ---------------------------
 
-Use Django aggregates to calculate a summary without loading every model:
+Aggregate the rows returned by the function.
 
 .. code-block:: python
 
@@ -44,9 +44,7 @@ Each ``call()`` returns a new queryset:
 Correlate results with a subquery
 ---------------------------------
 
-Use ``OuterRef`` in an ordinary queryset filter to match a function result to
-an outer row. ``Subquery`` must select a single column; slicing limits it to
-one row. ``Exists`` reports whether a match is present:
+Match a function result to an outer row by filtering the function queryset.
 
 .. code-block:: python
 
@@ -62,16 +60,15 @@ one row. ``Exists`` reports whether a match is present:
    matches = list(query.order_by("value").values_list("value", "matched_value", "available"))
    # [(1, None, False), (2, None, False), (3, 3, True), (4, 4, True), (5, 5, True)]
 
-The function arguments here are ordinary integers. ``OuterRef`` belongs in the
-filter; passing it directly as a function argument is unsupported. The same
-pattern can annotate an ordinary Django model when its fields match the
-function's result columns.
+.. note::
+
+   Function arguments are bound values. Put ``OuterRef`` in a queryset filter,
+   as shown here. The outer queryset can also be an ordinary Django model.
 
 Combine independent results
 ---------------------------
 
-Call each branch before combining it. ``union()`` removes duplicate rows unless
-``all=True`` is supplied:
+Call the function on each branch before combining the querysets.
 
 .. code-block:: python
 
@@ -80,7 +77,6 @@ Call each branch before combining it. ``union()`` removes duplicate rows unless
    values = list(low.union(high).order_by("value"))
    # [1, 2, 3, 4, 5]
 
-Both branches must select compatible columns. Apply branch filters before the
-combination and follow Django's restrictions on combined querysets.
-Refreshing model instances read from combined queries requires an explicit
-``from_queryset``; see :doc:`querysets`.
+See Django's `combined-queryset rules
+<https://docs.djangoproject.com/en/stable/ref/models/querysets/#union>`_ and
+:doc:`querysets` for refreshing a model instance from a combined result.
