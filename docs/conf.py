@@ -104,7 +104,6 @@ html_context = {
     "source_docs_path": "/docs/",
 }
 html_static_path = ["_static"]
-html_extra_path = ["_redirects"]
 html_css_files = ["css/custom.css"]
 
 
