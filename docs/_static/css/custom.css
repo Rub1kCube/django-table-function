@@ -123,7 +123,7 @@ html:is(.light, .dark) {
 a.deepwiki-link {
   position: fixed;
   z-index: 10;
-  right: calc(1.5rem + env(safe-area-inset-right));
+  left: calc(1.5rem + env(safe-area-inset-left));
   bottom: calc(1.5rem + env(safe-area-inset-bottom));
   display: grid;
   grid-template-columns: 20px var(--label-width, 0fr);
@@ -181,17 +181,23 @@ a.deepwiki-link::before {
 }
 
 /* Leave the bottom corner free for the Read the Docs version menu. */
-body:has(readthedocs-flyout:is(:not([position]), [position="bottom-right"])) .deepwiki-link {
+body:has(readthedocs-flyout[position="bottom-left"]) .deepwiki-link {
   bottom: calc(4.5rem + env(safe-area-inset-bottom));
 }
 
 .sy-foot-inner {
-  padding-right: 5rem;
+  padding-left: calc(5rem + env(safe-area-inset-left));
+}
+
+@media (min-width: 768px) {
+  .sy-lside .sy-scrollbar {
+    max-height: calc(100vh - var(--sy-s-offset-top) - 5rem - env(safe-area-inset-bottom));
+  }
 }
 
 @media (max-width: 1279px) {
   a.deepwiki-link {
-    right: calc(1rem + env(safe-area-inset-right));
+    left: calc(1rem + env(safe-area-inset-left));
     bottom: calc(1rem + env(safe-area-inset-bottom));
   }
 }
