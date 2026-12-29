@@ -58,7 +58,7 @@ test = [
   "pytest-randomly>=5.1",
   "pytest-sugar>=1.1.1",
   "pytest-xdist>=3.9",
-  "testcontainers>=4.15",
+  "testcontainers>=4.16",
 ]
 docs = [
   "docutils>=0.22,<0.23",
@@ -107,69 +107,75 @@ docstring-code-format = true
 [tool.ruff.lint]
 select = [ "ALL" ]
 ignore = [
-  "A003",    # flake8-builtins - class attribute {name} is shadowing a python builtin
+  "A003",    # flake8-builtins - Python builtin is shadowed by a class attribute
   "ANN401",  # flake8-annotations - Dynamically typed expressions (typing.Any) are disallowed
-  "B010",    # flake8-bugbear - do not call setattr with a constant attribute value
-  "COM812",  # conflict with formatter
-  "CPY001",  # missing-copyright-notice
-  "D100",    # pydocstyle - missing docstring in public module
-  "D104",    # pydocstyle - missing docstring in public package
-  "D105",    # pydocstyle - missing docstring in magic method
-  "D106",    # pydocstyle - missing docstring in public nested class
-  "D107",    # pydocstyle - missing docstring in __init__
-  "D202",    # pydocstyle - no blank lines allowed after function docstring
+  "B010",    # flake8-bugbear - Do not call `setattr` with a constant attribute value
+  "COM812",  # flake8-commas - Trailing comma missing
+  "CPY001",  # flake8-copyright - Missing copyright notice at top of file
+  "D100",    # pydocstyle - Missing docstring in public module
+  "D101",    # pydocstyle - Missing docstring in public class
+  "D102",    # pydocstyle - Missing docstring in public method
+  "D103",    # pydocstyle - Missing docstring in public function
+  "D104",    # pydocstyle - Missing docstring in public package
+  "D105",    # pydocstyle - Missing docstring in magic method
+  "D106",    # pydocstyle - Missing docstring in public nested class
+  "D107",    # pydocstyle - Missing docstring in `__init__`
+  "D202",    # pydocstyle - No blank lines allowed after function docstring
   "D205",    # pydocstyle - 1 blank line required between summary line and description
-  "D212",    # Checks for docstring summary lines that are not positioned on the first physical line of the docstring.
-  "D415",    # pydocstyle - first line should end with a period, question mark, or exclamation point
-  "E501",    # pycodestyle line too long, handled by black
-  "FBT001",  # flake8-boolean-trap - Boolean-typed positional argument in function definition
-  "FBT002",  # flake8-boolean-trap - Boolean default positional argument in function definition
-  "ISC001",  # conflict with formatter
-  "N818",    # pep8-naming - exception name should be named with an Error suffix
-  "PLR0913", # Too many arguments in function definition
-  "RUF001",  # String contains ambiguous
-  "RUF002",  # ambiguous-unicode-character-docstring
-  "RUF003",  # comment contains ambiguous
-  "S311",    # flake8-bandit - Standard pseudo-random generators are not suitable for security/cryptographic purposes
-  "UP037",   # pyupgrade - removes quotes from type annotation
+  "D212",    # pydocstyle - Multi-line docstring summary should start at the first line
+  "D415",    # pydocstyle - First line should end with a period, question mark, or exclamation point
+  "E501",    # pycodestyle - Line too long
+  "EM101",   # flake8-errmsg — строковый литерал в конструкторе исключения
+  "EM102",   # flake8-errmsg — f-строка в конструкторе исключения
+  "FBT001",  # flake8-boolean-trap - Boolean-annotated positional parameter in function definition
+  "FBT002",  # flake8-boolean-trap - Boolean default value for positional parameter
+  "ISC001",  # flake8-implicit-str-concat - Implicitly concatenated string literals on one line
+  "N818",    # pep8-naming - Exception name should be named with an Error suffix
+  "PLR0913", # Pylint - Too many parameters in function definition
+  "RUF001",  # Ruff-specific rules - String contains an ambiguous Unicode character
+  "RUF002",  # Ruff-specific rules - Docstring contains an ambiguous Unicode character
+  "RUF003",  # Ruff-specific rules - Comment contains an ambiguous Unicode character
+  "S311",    # flake8-bandit - Standard pseudo-random generators are not suitable for cryptographic purposes
+  "TRY003",  # tryceratops — длинное сообщение об ошибке задано вне класса исключения
+  "UP037",   # pyupgrade - Remove quotes from type annotation
   "UP040",   # pyupgrade - non-pep695-type-alias
 ]
 per-file-ignores."tests/**/*.*" = [
-  "A",
-  "ANN",
-  "ARG",
-  "ARG002",  # Investigate @guacs
-  "B",
-  "BLE",
-  "C901",
-  "D",
-  "DTZ",
-  "EM",
-  "FA",
-  "FBT",
-  "FBT",
-  "FIX",
-  "G",
-  "INP",
-  "N",
-  "PERF203", # Investigate @guacs
-  "PGH",
-  "PIE",
-  "PLR",
-  "PLR0913", # too many arguments
-  "PLW",
-  "PT",
-  "PT",
-  "PTH",
-  "RSE",
-  "RUF012",
-  "S",
-  "S101",
-  "SIM",
-  "SLF",
-  "TC",
-  "TD",
-  "TRY",
+  "A",       # flake8-builtins - Shadowing Python builtins and standard library modules
+  "ANN",     # flake8-annotations - Missing or disallowed type annotations
+  "ARG",     # flake8-unused-arguments - Unused parameters in functions, methods, and lambdas
+  "ARG002",  # flake8-unused-arguments - Unused method parameter
+  "B",       # flake8-bugbear - Likely bugs and design problems
+  "BLE",     # flake8-blind-except - Catching Exception or BaseException
+  "C901",    # mccabe - Function is too complex
+  "D",       # pydocstyle - Missing docstrings and docstring formatting
+  "DTZ",     # flake8-datetimez - Datetime operations without timezone information
+  "EM",      # flake8-errmsg - String literals and formatting in exception constructors
+  "FA",      # flake8-future-annotations - Type annotations that require or benefit from postponed evaluation
+  "FBT",     # flake8-boolean-trap - Boolean positional parameters and arguments
+  "FBT",     # flake8-boolean-trap - Boolean positional parameters and arguments
+  "FIX",     # flake8-fixme - FIXME, TODO, XXX, and HACK comments
+  "G",       # flake8-logging-format - Logging message formatting and logging API usage
+  "INP",     # flake8-no-pep420 - Implicit namespace packages
+  "N",       # pep8-naming - PEP 8 naming conventions
+  "PERF203", # Perflint - `try`-`except` within a loop incurs performance overhead
+  "PGH",     # pygrep-hooks - Unsafe eval, deprecated logging, blanket suppressions, and invalid mock access
+  "PIE",     # flake8-pie - Redundant code, duplicate definitions, and other common mistakes
+  "PLR",     # Pylint - Refactoring suggestions
+  "PLR0913", # Pylint - Too many parameters in function definition
+  "PLW",     # Pylint - Warnings about potentially problematic code
+  "PT",      # flake8-pytest-style - pytest style and best practices
+  "PT",      # flake8-pytest-style - pytest style and best practices
+  "PTH",     # flake8-use-pathlib - Use pathlib instead of equivalent os and os.path functions
+  "RSE",     # flake8-raise - Unnecessary parentheses on raised exceptions
+  "RUF012",  # Ruff-specific rules - Mutable default value for class attribute
+  "S",       # flake8-bandit - Potential security issues
+  "S101",    # flake8-bandit - Use of `assert` detected
+  "SIM",     # flake8-simplify - Code simplification opportunities
+  "SLF",     # flake8-self - Private member access
+  "TC",      # flake8-type-checking - Imports and annotations in TYPE_CHECKING blocks
+  "TD",      # flake8-todos - TODO comment formatting and required fields
+  "TRY",     # tryceratops - Exception handling and raising practices
 ]
 flake8-builtins.builtins-allowed-modules = [ "types" ]
 isort.combine-as-imports = true
@@ -186,23 +192,26 @@ known_first_party = [ "django_table_function" ]
 
 
 [tool.pyproject-fmt]
+generate_python_version_classifiers = false
 table_format = "long"
 sub_table_spacing = "\n"
 separate_root_table = "\n\n"
-expand_tables = [ "project.authors", "project.optional-dependencies", "project.urls" ]
+expand_tables = [
+  "project.authors",
+  "project.optional-dependencies",
+  "project.urls",
+]
 collapse_tables = [ "project" ]
 
 
 [tool.mypy]
 files = [ "." ]
-ignore_missing_imports = true
 warn_unreachable = true
-local_partial_types = true
 enable_error_code = [
   "deprecated",
+  "exhaustive-match",
   "explicit-override",
   "ignore-without-code",
-  "mutable-override",
   "possibly-undefined",
   "redundant-expr",
   "redundant-self",
@@ -211,7 +220,8 @@ enable_error_code = [
   "unimported-reveal",
   "unused-awaitable",
 ]
-strict_bytes = true
+extra_checks = true
+strict_equality_for_none = true
 strict = true
 plugins = [ "mypy_django_plugin.main" ]
 
@@ -221,6 +231,10 @@ venv = ".venv"
 venvPath = "."
 strict = [
   "django_table_function/**/*",
+]
+include = [
+  "django_table_function",
+  "tests",
 ]
 
 

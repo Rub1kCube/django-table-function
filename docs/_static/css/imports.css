@@ -1,0 +1,52 @@
+.imports-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2rem;
+  max-width: calc(100% - 3.75rem);
+  margin: 0.625rem 0 0.625rem 0.5rem;
+  padding: 0.375rem 0.5rem;
+  color: var(--accent-9);
+  font: 500 0.8125rem/1.5 var(--sy-f-mono);
+  text-align: left;
+  cursor: pointer;
+}
+
+.imports-toggle:hover {
+  background: var(--tab-bg);
+}
+
+/* A stepped disclosure arrow, drawn on a 2px grid. */
+.imports-toggle::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(
+    0 0, 2px 0, 2px 2px, 4px 2px, 4px 4px, 6px 4px,
+    6px 8px, 4px 8px, 4px 10px, 2px 10px, 2px 12px, 0 12px
+  );
+}
+
+.imports-toggle[aria-expanded="true"]::before {
+  transform: rotate(90deg);
+}
+
+.yue .highlight .imports-toggle + pre {
+  margin-right: 0;
+  padding-right: var(--margin);
+  border-top: 1px solid var(--code-line);
+}
+
+@media screen {
+  .imports-toggle[aria-expanded="false"] + pre > .import-line {
+    display: none;
+  }
+}
+
+@media print {
+  .imports-toggle {
+    display: none;
+  }
+}

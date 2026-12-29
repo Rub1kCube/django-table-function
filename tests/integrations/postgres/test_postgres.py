@@ -6,6 +6,7 @@ import pytest
 from django.db import models
 
 from django_table_function import FunctionTableArg
+from django_table_function.adapters import JSONTableAdapter
 from django_table_function.exceptions import FunctionModelError
 from tests.plugins.postgres.utils import assert_postgres_queryset_sql_matches_function
 from tests.types import DynamicFunctionModel, FactoryFunctionModel
@@ -142,6 +143,12 @@ def test_default_values(
 
 
 @pytest.mark.parametrize(
+    "pg_simple_model",
+    [None, JSONTableAdapter(rows=models.F("root"))],
+    indirect=True,
+    ids=["table", "json_array"],
+)
+@pytest.mark.parametrize(
     "qs_operation,assertion",
     [
         (
@@ -201,7 +208,7 @@ def test_default_values(
             lambda r: r.id == 2,
         ),
         (
-            lambda qs: list(qs.annotate(double=models.F("value") * 2).values_list("double", flat=True)),
+            lambda qs: list(qs.order_by("id").annotate(double=models.F("value") * 2).values_list("double", flat=True)),
             lambda r: r == [200, 400, 600],
         ),
     ],

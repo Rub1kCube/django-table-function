@@ -1,0 +1,407 @@
+/* Pixeloid by GGBotNet, https://ggbot.itch.io/pixeloid-font */
+@font-face {
+  font-family: "Pixeloid Sans";
+  src: url("../fonts/PixeloidSans-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* Shibuya resolves automatic mode to the same light/dark classes. */
+html.light {
+  --sy-c-background: #f7f4ec;
+  --sy-c-surface: #fffcf5;
+  --sy-c-text: #272c2a;
+  --secondary: #777d78;
+  /* Small labels need more contrast on cream to reach 4.5:1. */
+  --sy-c-light: color-mix(in srgb, var(--secondary) 80%, var(--sy-c-text));
+  --sy-c-border: #daddd2;
+  --accent-9: #315d59;
+  --code-bg: #eef0e7;
+  --tab-bg: #dfe6da;
+  --code-line: #a8b8aa;
+  --code-icon: var(--accent-9);
+  --shell-prompt: var(--accent-9);
+  --callout-warm: #895014;
+  --callout-danger: #a23d39;
+}
+
+html.dark {
+  --sy-c-background: #151b1a;
+  --sy-c-surface: #1c2421;
+  --sy-c-text: #e9eee6;
+  --secondary: #a5b5aa;
+  --sy-c-light: var(--secondary);
+  --sy-c-border: #38463e;
+  --accent-9: #a9d9b3;
+  --code-bg: #101918;
+  --tab-bg: #293a32;
+  --code-line: #506357;
+  --code-icon: #c4d6ca;
+  --shell-prompt: #82b5a5;
+  --callout-warm: #f3c383;
+  --callout-danger: #ffa69c;
+}
+
+html:is(.light, .dark) {
+  --sy-c-divider: var(--sy-c-border);
+  --sy-c-heading: var(--sy-c-text);
+  --sy-c-bold: var(--sy-c-text);
+  --sy-c-background-dropback: var(--sy-c-surface);
+  --sy-c-foot-background: var(--sy-c-surface);
+  --sy-c-foot-divider: var(--sy-c-border);
+  --accent-10: var(--accent-9);
+  --accent-a11: var(--accent-9);
+  --accent-a8: var(--accent-9);
+  --accent-contrast: var(--sy-c-background);
+  --accent-a3: color-mix(in srgb, var(--accent-9) 10%, transparent);
+  --yue-c-ul-marker: var(--secondary);
+  --sig-typehint: var(--accent-9);
+  --sig-param: var(--sy-c-light);
+}
+
+.searchbox input::placeholder {
+  color: var(--sy-c-light);
+  opacity: 1;
+}
+
+.yue :is(h1, h2, h3, h4, h5, h6),
+.yue .admonition .admonition-title,
+.globaltoc .caption,
+.yue .toctree-wrapper p.caption,
+.sy-rside-inner > div > h3 {
+  font-family: "Pixeloid Sans", var(--sy-f-text);
+  font-weight: 700;
+}
+
+.yue,
+.localtoc,
+.navigation {
+  overflow-wrap: anywhere;
+}
+
+.yue h1 {
+  font-size: clamp(1.5rem, 7vw, 2.25rem);
+}
+
+/* Keep sphinx-llm-friendly's button clear of Shibuya's Copy page menu. */
+@media (min-width: 64rem) {
+  .yue .scrapy-copy-as-markdown-title-wrapper {
+    padding-right: 10rem;
+  }
+}
+
+.yue button.scrapy-copy-as-markdown {
+  flex-shrink: 0;
+  background: var(--sy-c-surface);
+  border-color: var(--sy-c-border);
+  color: var(--accent-9);
+}
+
+.globaltoc .caption,
+.yue .toctree-wrapper p.caption,
+.sy-rside-inner > div > h3 {
+  color: var(--accent-9);
+  font-size: 1.125rem;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.repo-stats {
+  font-size: 0.875rem;
+  background: var(--sy-c-surface);
+}
+
+.repo-stats .break-all {
+  word-break: normal;
+}
+
+.yue {
+  --syntax-light-text: var(--sy-c-text);
+  --syntax-light-generic-output: var(--sy-c-text);
+  --syntax-light-comment: #58675e;
+  --syntax-light-comment-single: var(--syntax-light-comment);
+  --syntax-light-comment-multiline: var(--syntax-light-comment);
+  --syntax-light-name-function: var(--accent-9);
+  --syntax-light-name-decorator: var(--accent-9);
+  --syntax-light-keyword: #a23d39;
+  --syntax-light-keyword-namespace: var(--syntax-light-keyword);
+  --syntax-light-operator: var(--syntax-light-keyword);
+  --syntax-light-literal-string-single: #265e56;
+  --syntax-light-literal-string-double: #265e56;
+  --syntax-dark-text: #e9eee6;
+  --syntax-dark-generic-output: var(--syntax-dark-text);
+  --syntax-dark-comment-single: #a5b5aa;
+  --syntax-dark-name-function: #a9d9b3;
+  --syntax-dark-name-decorator: #a9d9b3;
+  --step-tr: calc(100% - 8px) 0, calc(100% - 8px) 4px,
+             calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px;
+}
+
+/* Inset the same silhouette to trace the border around each step. */
+.yue div.highlight,
+.yue .code-block-caption,
+.yue .sphinx-tabs .sphinx-tabs-tab {
+  position: relative;
+  isolation: isolate;
+  background: var(--code-line);
+  border-radius: 0;
+  color: var(--sy-c-text);
+}
+
+.yue .admonition::before,
+.yue div.highlight::before,
+.yue .code-block-caption::before,
+.sphinx-tabs-tab::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  clip-path: inherit;
+  background: var(--code-bg);
+}
+
+/* The caption owns the stepped top corner. The code supplies the divider. */
+.yue .code-block-caption {
+  padding: 0.5rem var(--margin);
+  font: 500 0.875rem/1.5 var(--sy-f-mono);
+}
+
+.yue .code-block-caption::before {
+  bottom: 0;
+  background: var(--tab-bg);
+}
+
+.yue .code-block-caption + div > .highlight {
+  --step-tr: 100% 0;
+}
+
+.yue .code-block-caption .headerlink {
+  color: var(--sy-c-text);
+}
+
+.yue div.highlight,
+.yue .table-wrapper:not(.ghost),
+.yue .admonition {
+  clip-path: polygon(
+    var(--step-tl, 0 0), var(--step-tr),
+    100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px),
+    calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px),
+    calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px),
+    4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px)
+  );
+}
+
+/* Use the table as the inset layer so the caption shares the outer frame. */
+.yue .table-wrapper:not(.ghost) {
+  --step-tl: 0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0;
+  --yue-c-th-background: var(--code-bg);
+  border: 0;
+  border-radius: 0;
+  padding: 1px;
+  background: var(--code-line);
+}
+
+.yue .table-wrapper:not(.ghost) > table {
+  clip-path: inherit;
+  background: var(--sy-c-background);
+}
+
+.yue .table-wrapper:not(.ghost) caption {
+  background: var(--sy-c-background);
+}
+
+/* Pixel callouts. Keep the title and its icon inside the stepped frame. */
+.yue .admonition {
+  --ink: var(--accent-9);
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath fill-rule='evenodd' d='M1 0h8v1h1v6H9v1H4v1H3v1H2V8H1V7H0V1h1zM1 1v6h8V1zM2 3h6v1H2zM2 5h4v1H2z'/%3E%3C/svg%3E");
+  background: color-mix(in srgb, var(--ink) 55%, var(--sy-c-surface));
+  border: 0;
+  padding: 1rem 1.125rem;
+}
+
+.yue .admonition:is(.important, .attention, .caution, .warning, .danger, .error) {
+  --ink: var(--callout-warm);
+  --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath fill-rule='evenodd' d='M2 0h6v1h1v1h1v6H9v1H8v1H2V9H1V8H0V2h1V1h1zM4 2v4h2V2zM4 7v1h2V7z'/%3E%3C/svg%3E");
+}
+
+.yue .admonition:is(.danger, .error) {
+  --ink: var(--callout-danger);
+}
+
+.yue .admonition::before {
+  inset: 2px;
+  background: color-mix(in srgb, var(--ink) 5%, var(--sy-c-surface));
+}
+
+.yue .admonition::after {
+  content: none;
+}
+
+.yue .admonition .admonition-title {
+  color: var(--ink);
+  background: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.yue .admonition-title::before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 0.625rem;
+  vertical-align: middle;
+  background: currentColor;
+  mask: var(--glyph) center / contain no-repeat;
+}
+
+.yue :is(p, li) > code {
+  border-radius: 0;
+  box-decoration-break: clone;
+}
+
+.yue .highlight > pre {
+  background: transparent;
+  border-radius: 0;
+  margin-right: 2.75rem;
+  padding-right: 0;
+}
+
+.highlight-shell {
+  --syntax-light-name-label: var(--sy-c-text);
+  --syntax-light-literal-string-other: var(--callout-warm);
+  --syntax-light-literal-string-single: var(--callout-warm);
+  --syntax-light-literal-string-double: var(--callout-warm);
+  --syntax-dark-name-label: var(--syntax-dark-text);
+  --syntax-dark-name-attribute: #a5cdf0;
+  --syntax-dark-literal-string-other: #f3c383;
+  --syntax-dark-literal-string-single: var(--syntax-dark-literal-string-other);
+  --syntax-dark-literal-string-double: var(--syntax-dark-literal-string-other);
+  --syntax-dark-comment-single: #94aa9f;
+}
+
+/* Keep the prompt out of the command copied by sphinx-copybutton. */
+.highlight-shell .nf::before {
+  content: "$ " / "";
+  color: var(--shell-prompt);
+  user-select: none;
+}
+
+.highlight-shell [data-line] {
+  white-space: pre-wrap;
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+/* Wrap before a flag or package name when the whole argument fits. */
+.highlight-shell :is(.na, .sx, .s1, .s2) {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  text-indent: 0;
+}
+
+@media (max-width: 30rem) {
+  .yue .table-wrapper :is(th, td) {
+    padding-inline: 0.5rem;
+  }
+
+  .yue .highlight > pre {
+    font-size: 0.8125rem;
+    padding-left: 0.75rem;
+  }
+
+  .yue .highlight-shell pre {
+    margin-right: 2.25rem;
+    padding-left: 0.5rem;
+  }
+
+  .yue .highlight-shell .highlight button.copybtn {
+    right: 0.25rem;
+  }
+}
+
+.yue .highlight .viewcode-back {
+  color: var(--accent-9);
+}
+
+.yue .highlight button.copybtn {
+  opacity: 1;
+  top: 0.625rem;
+  right: 0.625rem;
+  width: 2rem;
+  height: 2rem;
+  color: var(--code-icon);
+}
+
+.yue .highlight button.copybtn:hover,
+.yue .highlight button.copybtn::after {
+  color: var(--sy-c-text);
+  background: var(--tab-bg);
+}
+
+.yue .highlight button.copybtn.success {
+  color: var(--accent-9);
+}
+
+/* The tablist sits above its sibling panels, sharing their top border. */
+.sphinx-tabs > [role="tablist"] {
+  display: flex;
+  position: relative;
+  z-index: 1;
+  margin-bottom: -1px;
+  border: 0;
+}
+
+.yue .sphinx-tabs .sphinx-tabs-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 30px;
+  padding: 2px clamp(8px, 3vw, 14px);
+  margin: 0;
+  border: 0;
+  font: 500 0.875rem/1.4 var(--sy-f-text);
+}
+
+.yue .sphinx-tabs-tab + .sphinx-tabs-tab {
+  margin-left: -1px;
+}
+
+.sphinx-tabs-tab iconify-icon {
+  font-size: 1rem;
+}
+
+.yue .code-block-caption,
+.sphinx-tabs-tab:last-child {
+  clip-path: polygon(0 0, var(--step-tr), 100% 100%, 0 100%);
+}
+
+.sphinx-tabs-tab[aria-selected="false"]::before {
+  background: var(--tab-bg);
+}
+
+.sphinx-tabs-tab[aria-selected="true"]::before {
+  bottom: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-9);
+  outline-offset: 2px;
+}
+
+.searchbox input:focus-visible {
+  outline: 2px solid var(--accent-9);
+}
+
+.yue .sphinx-tabs-tab:focus-visible,
+.yue .highlight :focus-visible {
+  outline: 2px solid var(--accent-9);
+  outline-offset: -4px;
+}

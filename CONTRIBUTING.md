@@ -13,7 +13,7 @@ Run `just install` again after changing dependencies. Development recipes set
 `UV_NO_SYNC=1`, so synchronization happens in the install and update recipes.
 
 `just --list` shows the development commands defined in `justfile`. Git hooks
-are configured in `.pre-commit-config.yml` and run through prek.
+are configured in `.pre-commit-config.yaml` and run through prek.
 
 ## Making changes
 

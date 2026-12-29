@@ -1,28 +1,28 @@
 Installation
 ============
 
-Works for:
+Requires:
 
 - CPython 3.12+
-- Django >=5.0,<6.2
+- Django 5.2 through 6.1.
 
 .. tabs::
 
    .. tab:: :iconify:`material-icon-theme:uv` uv
 
-      .. code-block:: console
+      .. code-block:: shell
 
          uv add django-table-function
 
    .. tab:: :iconify:`devicon:poetry` Poetry
 
-      .. code-block:: console
+      .. code-block:: shell
 
          poetry add django-table-function
 
    .. tab:: :iconify:`devicon:pypi` pip
 
-      .. code-block:: console
+      .. code-block:: shell
 
          pip install django-table-function
 
@@ -36,5 +36,7 @@ Works for:
 Database support
 ----------------
 
-* **PostgreSQL** - The library reads rows from existing table-valued functions
-  through Django's PostgreSQL backend. Integration tests run on PostgreSQL 15.
+**PostgreSQL** is the supported backend. Integration tests run on PostgreSQL 15.
+
+* For ``RETURNS TABLE``, start with :doc:`quickstart`.
+* For ``RETURNS json`` or ``RETURNS jsonb``, see :doc:`json-adapter`.

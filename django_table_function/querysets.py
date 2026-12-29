@@ -12,6 +12,7 @@ from django.db.models.sql import Query
 from django.db.models.sql.compiler import SQLCompiler
 from django.db.models.sql.datastructures import BaseTable
 
+from django_table_function.adapters import FunctionSource
 from django_table_function.exceptions import FunctionModelError
 
 
@@ -92,9 +93,6 @@ class FunctionTable(BaseTable):
         else:
             # Django 5.2 has no quote_name(); newer stubs deprecate its predecessor.
             quoted_alias = compiler.quote_name_unless_alias(alias)  # type: ignore[deprecated]
-        alias_str = f" AS {quoted_alias}"
-        base_sql = self.table_name
-        params_sql = ""
 
         if self.param_names:
             param_parts: list[str] = []
@@ -110,13 +108,19 @@ class FunctionTable(BaseTable):
         else:
             params_sql = ", ".join(["%s"] * len(self.params))
 
-        return f"{base_sql}({params_sql}){alias_str}", self.params
+        call_sql = f"{self.table_name}({params_sql})"
+        model = cast("type[FunctionModel]", compiler.query.model)
+        if model.table_adapter is None:
+            return f"{call_sql} AS {quoted_alias}", self.params
+
+        source = FunctionSource(sql=call_sql, params=self.params, alias=quoted_alias, model=model)
+        return model.table_adapter.render(source, compiler, connection)
 
 
 class FunctionTableCompiler(SQLCompiler):
     """Compile queries that use a function call as their base table."""
 
-    query: FunctionTableQuery  # type: ignore[mutable-override]
+    query: FunctionTableQuery  # pyright: ignore[reportIncompatibleVariableOverride]
 
     @override
     def get_default_columns(
@@ -208,7 +212,7 @@ class FunctionTableQuerySet(QuerySet[_Model_co]):
     preserves custom queryset subclasses.
     """
 
-    query: FunctionTableQuery  # type: ignore[mutable-override]
+    query: FunctionTableQuery  # pyright: ignore[reportIncompatibleVariableOverride]
 
     def __init__(
         self,
