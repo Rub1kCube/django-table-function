@@ -5,7 +5,7 @@ requires = [ "hatchling>=1.27" ]
 
 [project]
 name = "django-table-function"
-version = "0.0.1"
+version = "0.0.2"
 description = "Simple Django library for SQL table-valued functions"
 readme = "README.md"
 keywords = [ "django", "postgresql", "table-valued functions" ]
