@@ -6,6 +6,7 @@ from django.core import checks
 from django.db import NotSupportedError, models
 from django.db.models.signals import pre_delete, pre_save
 
+from django_table_function.adapters.adapter import TableAdapter
 from django_table_function.exceptions import FunctionModelError
 from django_table_function.managers import FunctionTableManager
 from django_table_function.querysets import (
@@ -25,21 +26,11 @@ if TYPE_CHECKING:
 
 
 class FunctionModel(models.Model):
-    """Abstract, read-only model for rows returned by a table-valued function.
+    """Abstract, read-only model for SQL function results.
 
-    Set ``Meta.db_table`` to the SQL function name and declare fields matching
-    the returned columns. PostgreSQL is the supported backend. Function names
-    in ``db_table`` are used as written, including any SQL quotes; see
-    :ref:`function-names-and-schemas` for supported schema and quoting forms.
-    Use :attr:`objects` to query the function.
-    An explicit primary key is optional for reading results. Django's implicit
-    ``id`` is omitted from the default function projection; explicitly declared
-    primary keys, including auto fields, are selected normally. Without a
-    returned primary key, use ordering and projections naming returned columns
-    and avoid operations requiring model identity. See :doc:`limitations` for details.
-    Instances retain the call's bound arguments for
-    :meth:`~django_table_function.models.FunctionModel.refresh_from_db`
-    and automatic loading of deferred fields.
+    Set ``Meta.db_table`` to the function name without parentheses or arguments.
+    Use :attr:`function_args` to declare parameters and :attr:`table_adapter`
+    to convert the result into rows.
     """
 
     function_args: ClassVar[NotParametersT | Mapping[str, FunctionTableArg]] = NotParameters
@@ -48,6 +39,9 @@ class FunctionModel(models.Model):
     The default indicates a function without parameters. An argument's
     ``param_name`` can map a Python name to a different SQL parameter name.
     """
+
+    table_adapter: ClassVar[TableAdapter | None] = None
+    """Optional adapter for exposing the function result as rows in the FROM clause."""
 
     objects: ClassVar[FunctionTableManager[Self]] = FunctionTableManager()  # pyright: ignore[reportIncompatibleVariableOverride]
     """Manager used to construct and evaluate function queries."""
@@ -181,7 +175,7 @@ class FunctionModel(models.Model):
                     ),
                 )
 
-        for field in cls._meta.fields:
+        for field in cls._meta.get_fields():
             if isinstance(field, models.ForeignKey) and field.remote_field.on_delete is not models.DO_NOTHING:
                 errors.append(
                     checks.Error(
@@ -189,6 +183,15 @@ class FunctionModel(models.Model):
                         hint="Django cannot cascade deletes or field updates to SQL function results.",
                         obj=field,
                         id="django_table_function.E003",
+                    ),
+                )
+            if field.name == "table_adapter" and not isinstance(field, TableAdapter):
+                errors.append(
+                    checks.Error(
+                        "The field 'table_adapter' does not implement the TableAdapter protocol.",
+                        hint="Rename the field and use db_column='table_adapter' if the SQL column has that name.",
+                        obj=field,
+                        id="django_table_function.E004",
                     ),
                 )
         return errors

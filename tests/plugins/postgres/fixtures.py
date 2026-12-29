@@ -31,15 +31,20 @@ def pg_function(pg_function_factory: PostgresFunctionFactory) -> Callable[[str],
 def pg_simple_model(
     pg_function: Callable[[str], str],
     function_model_factory: FactoryFunctionModel,
+    request: pytest.FixtureRequest,
 ) -> type[DynamicFunctionModel]:
-    return function_model_factory(
-        name_func=pg_function("test_simple_function"),
+    adapter = getattr(request, "param", None)
+    function_name = "test_simple_function" if adapter is None else "test_json_array_function"
+    model = function_model_factory(
+        name_func=pg_function(function_name),
         fields={
             "id": models.IntegerField(primary_key=True),
             "name": models.CharField(max_length=100),
             "value": models.IntegerField(),
         },
     )
+    model.table_adapter = adapter
+    return model
 
 
 @pytest.fixture

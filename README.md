@@ -6,6 +6,7 @@ See [database support](https://django-table-function.readthedocs.io/en/latest/pa
 ## Features
 
 - Map rows returned by a SQL table-valued function to a Django model.
+- Read a JSON document or array as model rows with `JSONTableAdapter`.
 - Supply required, optional, and named function arguments.
 - Chain read-only queryset operations and use asynchronous manager methods.
 

@@ -76,7 +76,7 @@ clean:
 # Run mypy
 [group('typing')]
 type-mypy *args: _check-uv
-    uv run python -m mypy -n 4 "$@"
+    uv run python -m mypy -n auto "$@"
 
 # Run Pyright
 [group('typing')]
@@ -100,12 +100,12 @@ test-core *args: _check-uv
 # Run PostgreSQL integration tests using a test container
 [group('testing')]
 test-postgres *args: _check-uv
-    DB_ENGINE=postgres uv run python -m pytest -m postgres -n 3 -q "$@"
+    DB_ENGINE=postgres uv run python -m pytest -m postgres -n auto -q "$@"
 
 # Run all tests, including PostgreSQL integration tests
 [group('testing')]
 test-all *args: _check-uv
-    DB_ENGINE=postgres uv run python -m pytest -n 3 -q "$@"
+    DB_ENGINE=postgres uv run python -m pytest -n auto -q "$@"
 
 # Check code and formatting; default to the entire project
 [group('checks')]

@@ -4,7 +4,9 @@ Troubleshooting
 Model configuration checks
 ---------------------------
 
-Run ``python manage.py check`` to detect these model configuration problems:
+.. code-block:: shell
+
+   python manage.py check
 
 .. list-table::
    :header-rows: 1
@@ -18,73 +20,65 @@ Run ``python manage.py check`` to detect these model configuration problems:
      - Make each custom manager return a :class:`~django_table_function.querysets.FunctionTableQuerySet`.
    * - ``django_table_function.E003``
      - Use ``on_delete=models.DO_NOTHING`` for foreign keys on function models.
+   * - ``django_table_function.E004``
+     - Reserve ``table_adapter`` for the model's adapter. If the function returns
+       a column with that name, give the field a different Python name, for
+       example ``value = models.TextField(db_column="table_adapter")``.
 
-Missing or ineffective arguments
---------------------------------
-
-For a missing or ignored argument, check that the keyword in ``call()`` matches
-a Python key in ``function_args``. For ``FunctionTableArgConfigurationError``,
-check the allowed combinations of ``required``, ``default``, and
-``default_factory`` in :doc:`arguments`.
-
-Function or relation does not exist
------------------------------------
-
-For a PostgreSQL ``ProgrammingError`` reporting an unknown function, check that:
-
-* The function's creation SQL has been applied to the selected database.
-* ``db_table`` matches the function's name, case, and schema.
-* The connection's ``search_path`` includes the schema when no schema is given.
-* The supplied parameter names and SQL value types match a function signature.
-
-See :ref:`manage-functions-with-migrations` for installing the SQL and
-:ref:`function-names-and-schemas` for quoting and schema names. If PostgreSQL
-reports a missing relation with the function's name, check that ``call()``
-was applied to the queryset before evaluation.
-
-Missing id or primary key errors
---------------------------------
-
-Check whether the field list or ordering asks for Django's implicit ``id``.
-If the function returns a suitable key, declare it on the model. Otherwise,
-follow :ref:`results-without-primary-key` for reads and projections.
-
-Repeated calls and combined querysets
--------------------------------------
-
-Calling ``call()`` on an already called queryset raises ``FunctionModelError``.
-Create another call from the manager or reuse an uncalled base queryset.
-
-If ``call()`` raises ``NotSupportedError`` on a combined queryset, call the
-function on each branch first. If a reload raises that error, choose a called
-``from_queryset`` as shown in :doc:`querysets`.
-
-Read-only errors
-----------------
-
-For ``FunctionModelError`` during a write, check which operation or relation
-attempted to modify the function model. See :doc:`limitations` for the
-read-only model rules.
-
-SynchronousOnlyOperation in async code
---------------------------------------
-
-Check the evaluation step even if the queryset came from ``await acall()``.
-If the error occurs on attribute access, load the deferred field explicitly
-as shown in :doc:`async`.
-
-Unexpected get or refresh results
----------------------------------
-
-Check the function's bound arguments and the filters applied to its output.
-For an unexpected refresh, check whether a new call with those arguments
-still returns the model instance's primary key.
-
-To inspect SQL construction without executing the query:
+Diagnose a function call
+------------------------
 
 .. code-block:: python
 
-   query = NumberInRange.objects.call(min_value=1, max_value=3)
-   sql, params = query.query.sql_with_params()
+   from reports.models import NumberInRange
 
-Compare both ``sql`` and ``params`` with the call you run directly in PostgreSQL.
+   rows = NumberInRange.objects.call(min_value=1, max_value=3)
+   sql, params = rows.query.sql_with_params()
+   assert params == (1, 3)
+
+Compare the function name and bound values with the call you run in PostgreSQL.
+Compiling the query does not execute it.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Symptom
+     - What to check
+   * - Missing or ignored argument
+     - Match the Python key in ``function_args``. Check :doc:`arguments` for
+       conflicts between defaults and required arguments.
+   * - Function does not exist
+     - Check the :ref:`migration <manage-functions-with-migrations>`, selected
+   * - Relation does not exist
+     - Apply ``call()`` before evaluating the queryset.
+   * - Missing ``id`` column
+     - Use :ref:`explicit ordering and projections <results-without-primary-key>`.
+   * - ``FunctionModelError`` on a second call
+     - Start from the manager or reuse an uncalled :doc:`queryset <querysets>`.
+   * - ``NotSupportedError`` on a combined queryset
+     - Apply ``call()`` to each branch before combining them. To reload a row, supply
+       :ref:`from_queryset <refresh-function-rows>`.
+   * - ``FunctionModelError`` on a write
+     - Check the operation or relation that tried to modify a :doc:`read-only model <limitations>`.
+   * - ``SynchronousOnlyOperation``
+     - Check for synchronous evaluation or :ref:`deferred field access <refresh-function-rows>`.
+   * - Unexpected refresh result
+     - Check whether the :ref:`saved call <refresh-function-rows>` still returns
+       the same primary key.
+
+JSON results
+------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Symptom
+     - What to check
+   * - ``cannot extract elements from an object``
+     - Point ``rows`` at an array or omit it for :doc:`one row per document <json-adapter>`.
+   * - Extra quotes or a fallback skipped for JSON ``null``
+     - :ref:`Extract text with KT() <json-expression-types>` before applying ``Coalesce``.
+   * - JSON lookups fail on a computed ``JSONField``
+     - Check the SQL result type. :ref:`Convert the expression to jsonb <json-expression-types>`.

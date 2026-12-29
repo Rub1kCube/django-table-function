@@ -8,7 +8,12 @@ the implementation and ``just docs-check`` passes.
 Choose the right location
 -------------------------
 
-Use each documentation layer for a distinct purpose:
+Show the input, the smallest useful example and its result together.
+Use a diagram for a sequence or a table when the reader must choose between
+options. Reserve prose for the decisions and constraints the example leaves
+open. Link to Django for general ORM usage.
+
+Give each documentation layer a distinct purpose.
 
 * Docstrings define the contract of a module, class, function, method, or
   attribute.
@@ -17,8 +22,8 @@ Use each documentation layer for a distinct purpose:
 * Code comments explain non-obvious implementation decisions and constraints.
 
 Keep one canonical explanation for each behavior and link to it from other
-pages. Link to upstream documentation for general Django and PostgreSQL
-behavior. Explain how it affects function queries when that matters to the task.
+pages. Describe Django or PostgreSQL behavior only where it affects function
+queries.
 
 Use ``.. note::`` for a short clarification that helps the reader interpret
 an example or API behavior. Use ``.. important::`` for a constraint that must
@@ -89,6 +94,13 @@ Use ``.. code-block::`` when an example requires network access, external servic
 nondeterministic values, secrets, or extensive setup. Keep such examples realistic
 and make any omitted setup explicit.
 
+Use ``.. code-block:: python`` for Python examples and put imports at the top.
+The HTML page folds leading imports. Copying the example includes those imports,
+and the Markdown version keeps them visible.
+
+Use ``.. code-block:: shell`` for commands, one per line. Omit the ``$`` prompt
+so the theme can display it without adding it to the copied command.
+
 API and navigation updates
 --------------------------
 
@@ -102,7 +114,7 @@ Verification
 
 Run these commands from the repository root:
 
-.. code-block:: console
+.. code-block:: shell
 
    just docs
    just docs-check

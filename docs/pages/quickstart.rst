@@ -1,14 +1,11 @@
 Quickstart
 ==========
 
-Follow :doc:`installation` in a Django project connected to PostgreSQL. This
-example uses an app named ``reports``.
+After :doc:`installation`, use a Django app named ``reports`` connected to
+PostgreSQL. For functions returning a JSON document, see :doc:`json-adapter`.
 
-Define a model for a function
------------------------------
-
-Create ``numbers_between`` in your database. It returns one row per integer in
-the requested range.
+Create a PostgreSQL function
+----------------------------
 
 .. code-block:: postgresql
 
@@ -18,47 +15,58 @@ the requested range.
        SELECT n, n FROM generate_series(min_value, max_value) AS n;
    $$;
 
-Define an unmanaged :class:`~django_table_function.models.FunctionModel` with
-fields matching the returned columns. Set ``db_table`` to the function name and
-declare its parameters using :class:`~django_table_function.args.FunctionTableArg`.
-Place the model in ``reports/models.py``.
+.. important::
+
+   Install the function before querying it. Django migrations for the model
+   alone won't create it. See :ref:`manage-functions-with-migrations`.
+
+Map the result to a model
+-------------------------
 
 .. code-block:: python
+   :caption: reports/models.py
 
    from django.db import models
    from django_table_function import FunctionModel, FunctionTableArg
 
+
    class NumberInRange(FunctionModel):
        id = models.IntegerField(primary_key=True)
        value = models.IntegerField()
+
        function_args = {
            "min_value": FunctionTableArg(required=True),
            "max_value": FunctionTableArg(required=True),
        }
 
-       class Meta:
-           managed = False
+       class Meta(FunctionModel.Meta):
            db_table = "numbers_between"
 
-.. note::
+.. list-table::
+   :header-rows: 1
 
-   ``FunctionModel`` maps the returned columns. Apply the function's SQL on
-   the database before querying the model. See :ref:`manage-functions-with-migrations`.
+   * - SQL declaration
+     - Model declaration
+   * - ``numbers_between``
+     - ``Meta.db_table``, without parentheses
+   * - ``min_value``, ``max_value``
+     - :doc:`function_args <arguments>`
+   * - ``RETURNS TABLE (id integer, value integer)``
+     - Fields ``id`` and ``value``
 
-Run the first query
--------------------
+Inheriting ``FunctionModel.Meta`` keeps ``managed = False`` and the read-only
+base manager. For results without an ``id``, see :ref:`results-without-primary-key`.
 
-Run the query in ``python manage.py shell``.
+Call the function
+-----------------
 
 .. code-block:: python
+   :caption: python manage.py shell
 
    from reports.models import NumberInRange
 
-   query = NumberInRange.objects.call(min_value=1, max_value=3)
-   values = list(query.order_by("value").values_list("value", flat=True))
-   # [1, 2, 3]
-   row = query.get(id=2)
-   row.id, row.value  # (2, 2)
+   rows = NumberInRange.objects.call(min_value=1, max_value=3)
+   assert list(rows.order_by("value").values_list("value", flat=True)) == [1, 2, 3]
+   assert rows.get(id=2).value == 2
 
-See :doc:`arguments` for parameter defaults and :doc:`querysets` for composing
-and refreshing function results.
+See :doc:`querysets` for synchronous and asynchronous calls.

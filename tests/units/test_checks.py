@@ -6,7 +6,9 @@ from django.db import models
 from django.test.utils import isolate_apps
 
 from django_table_function import FunctionModel
+from django_table_function.adapters import JSONTableAdapter
 from django_table_function.querysets import FunctionTableQuerySet
+from tests.types import FactoryFunctionModel
 
 
 pytestmark = pytest.mark.core
@@ -89,3 +91,19 @@ def test_do_nothing_relation_passes_system_checks() -> None:
             managed = False
 
     assert RelatedFunction.check() == []
+
+
+def test_table_adapter_field_has_system_check_error(function_model_factory: FactoryFunctionModel) -> None:
+    model = function_model_factory("get_items", fields={"table_adapter": models.TextField()})
+
+    errors = model.check()
+
+    assert [error.id for error in errors] == ["django_table_function.E004"]
+    assert errors[0].obj is model._meta.get_field("table_adapter")
+
+
+def test_table_adapter_column_passes_system_checks(function_model_factory: FactoryFunctionModel) -> None:
+    model = function_model_factory("get_items", fields={"value": models.TextField(db_column="table_adapter")})
+    model.table_adapter = JSONTableAdapter()
+
+    assert model.check() == []
