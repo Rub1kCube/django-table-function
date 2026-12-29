@@ -108,11 +108,98 @@ html:is(.light, .dark) {
 
 .repo-stats {
   font-size: 0.875rem;
-  background: var(--sy-c-surface);
+  border: 0;
+  padding: calc(0.5rem + 1px);
+}
+
+.repo-stats:is(:hover, :focus-visible) {
+  background: var(--accent-9);
 }
 
 .repo-stats .break-all {
   word-break: normal;
+}
+
+a.deepwiki-link {
+  position: fixed;
+  z-index: 10;
+  right: calc(1.5rem + env(safe-area-inset-right));
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 20px var(--label-width, 0fr);
+  align-items: center;
+  padding: 0.75rem;
+  font: 700 0.9375rem/20px "Pixeloid Sans", var(--sy-f-text);
+  background: linear-gradient(110deg, #4285f4, #8864ed, #e873ab, #8374ef, #309bd7, #42b49e);
+  background-size: 300% 100%;
+}
+
+/* A translucent inset lets the same gradient flow through the frame and fill. */
+a.deepwiki-link::before {
+  background: var(--sy-c-surface);
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deepwiki-link {
+    animation: deepwiki-shimmer 6s ease-in-out infinite alternate;
+    transition: grid-template-columns 220ms ease-out;
+  }
+}
+
+@keyframes deepwiki-shimmer {
+  to { background-position: 100% 50%; }
+}
+
+.deepwiki-label {
+  color: light-dark(#45455c, #fff);
+  overflow: hidden;
+  white-space: nowrap;
+  text-indent: 0.75rem;
+}
+
+.deepwiki-label span {
+  margin-left: 0.375rem;
+  font-family: var(--sy-f-mono);
+  line-height: 1;
+  vertical-align: middle;
+}
+
+@media (hover: hover) {
+  .deepwiki-link:hover {
+    --label-width: 1fr;
+  }
+}
+
+.deepwiki-link:is(:hover, :focus-visible)::before {
+  opacity: 0.65;
+}
+
+.deepwiki-link:focus-visible {
+  --label-width: 1fr;
+  outline-offset: -4px;
+}
+
+/* Leave the bottom corner free for the Read the Docs version menu. */
+body:has(readthedocs-flyout:is(:not([position]), [position="bottom-right"])) .deepwiki-link {
+  bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+.sy-foot-inner {
+  padding-right: 5rem;
+}
+
+@media (max-width: 1279px) {
+  a.deepwiki-link {
+    right: calc(1rem + env(safe-area-inset-right));
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media print {
+  a.deepwiki-link {
+    display: none;
+  }
 }
 
 .yue {
@@ -133,11 +220,18 @@ html:is(.light, .dark) {
   --syntax-dark-comment-single: #a5b5aa;
   --syntax-dark-name-function: #a9d9b3;
   --syntax-dark-name-decorator: #a9d9b3;
+}
+
+.yue,
+.repo-stats,
+.deepwiki-link {
   --step-tr: calc(100% - 8px) 0, calc(100% - 8px) 4px,
              calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px;
 }
 
 /* Inset the same silhouette to trace the border around each step. */
+.repo-stats,
+.deepwiki-link,
 .yue div.highlight,
 .yue .code-block-caption,
 .yue .sphinx-tabs .sphinx-tabs-tab {
@@ -148,6 +242,8 @@ html:is(.light, .dark) {
   color: var(--sy-c-text);
 }
 
+.repo-stats::before,
+.deepwiki-link::before,
 .yue .admonition::before,
 .yue div.highlight::before,
 .yue .code-block-caption::before,
@@ -161,6 +257,10 @@ html:is(.light, .dark) {
   border-radius: 0;
   clip-path: inherit;
   background: var(--code-bg);
+}
+
+.repo-stats::before {
+  background: var(--sy-c-surface);
 }
 
 /* The caption owns the stepped top corner. The code supplies the divider. */
@@ -182,6 +282,8 @@ html:is(.light, .dark) {
   color: var(--sy-c-text);
 }
 
+.repo-stats,
+.deepwiki-link,
 .yue div.highlight,
 .yue .table-wrapper:not(.ghost),
 .yue .admonition {
@@ -194,9 +296,14 @@ html:is(.light, .dark) {
   );
 }
 
-/* Use the table as the inset layer so the caption shares the outer frame. */
+.repo-stats,
+.deepwiki-link,
 .yue .table-wrapper:not(.ghost) {
   --step-tl: 0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0;
+}
+
+/* Use the table as the inset layer so the caption shares the outer frame. */
+.yue .table-wrapper:not(.ghost) {
   --yue-c-th-background: var(--code-bg);
   border: 0;
   border-radius: 0;
@@ -400,6 +507,7 @@ html:is(.light, .dark) {
   outline: 2px solid var(--accent-9);
 }
 
+.repo-stats:focus-visible,
 .yue .sphinx-tabs-tab:focus-visible,
 .yue .highlight :focus-visible {
   outline: 2px solid var(--accent-9);

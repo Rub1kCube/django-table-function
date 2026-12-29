@@ -1,5 +1,9 @@
 # django-table-function
 
+[![Tested Python versions: 3.12–3.15](https://img.shields.io/badge/Python-3.12%E2%80%933.15-3776AB?logo=python&logoColor=white)](https://github.com/Rub1kCube/django-table-function/blob/main/CONTRIBUTING.md#tests-and-coverage)
+[![Database: PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://django-table-function.readthedocs.io/en/latest/pages/installation.html#database-support)
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Rub1kCube/django-table-function)
+
 PostgreSQL is the supported database backend. Other backends are currently unsupported.
 See [database support](https://django-table-function.readthedocs.io/en/latest/pages/installation.html) for the scope of integration testing.
 
